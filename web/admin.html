@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road King Truck &amp; Trailer</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --red:#b3261e; --line:#dadce0; --muted:#5f6368; --bg:#f6f7f9; --blue:#1a73e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:#202124; background:var(--bg); }
+  b, strong, h1, h2, h3, th { font-weight:normal; }
+  button, input, select, textarea { font:inherit; }
+  header { display:flex; align-items:center; gap:18px; background:#fff; border-bottom:1px solid var(--line); padding:8px 20px; position:sticky; top:0; z-index:5; }
+  header img { width:34px; height:34px; }
+  header .brand { font-size:17px; color:var(--red); margin-right:12px; white-space:nowrap; }
+  header nav { display:flex; gap:4px; flex:1; }
+  header nav a { padding:7px 12px; border-radius:6px; color:#202124; text-decoration:none; cursor:pointer; }
+  header nav a.on { background:#fce8e6; color:var(--red); }
+  header .me { color:var(--muted); white-space:nowrap; }
+  main { max-width:1200px; margin:0 auto; padding:20px; }
+  h1 { font-size:22px; margin:0 0 14px; }
+  h2 { font-size:17px; margin:0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+  .bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .bar .sp { flex:1; }
+  .btn { border:1px solid var(--line); background:#fff; color:#202124; padding:7px 14px; border-radius:6px; cursor:pointer; white-space:nowrap; }
+  .btn:hover { background:#f1f3f4; }
+  .btn.pri { background:var(--red); border-color:var(--red); color:#fff; }
+  .btn.pri:hover { background:#9a1f19; }
+  .btn.blue { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .btn.blue:disabled { background:#a8c7fa; border-color:#a8c7fa; cursor:default; }
+  .btn.danger { color:var(--red); }
+  .btn.sm { padding:3px 9px; font-size:13px; }
+  .link { color:var(--blue); cursor:pointer; text-decoration:none; }
+  input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], input[type=password], select, textarea {
+    border:1px solid var(--line); border-radius:6px; padding:7px 9px; background:#fff; width:100%; }
+  input:focus, select:focus, textarea:focus { outline:2px solid #a8c7fa; border-color:var(--blue); }
+  table { border-collapse:collapse; width:100%; background:#fff; }
+  th, td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-size:13px; background:#fafafa; }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  tr.click { cursor:pointer; }
+  tr.click:hover td { background:#f8f9fa; }
+  .tablewrap { border:1px solid var(--line); border-radius:8px; overflow:auto; background:#fff; }
+  .tablewrap table td, .tablewrap table th { border-bottom:1px solid var(--line); }
+  .tablewrap tr:last-child td { border-bottom:0; }
+  .muted { color:var(--muted); }
+  .empty { padding:28px; text-align:center; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:140px 1fr; gap:8px 14px; }
+  .grid .k { color:var(--muted); }
+  .chip { display:inline-block; padding:2px 9px; border-radius:10px; font-size:12px; background:#e6f4ea; color:#137333; }
+  .chip.done { background:#e8eaed; color:#5f6368; }
+  .lines { margin:6px 0 0; color:var(--muted); font-size:13px; }
+  .lines div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:520px; }
+  /* 弹窗 */
+  .modal { position:fixed; inset:0; background:rgba(32,33,36,.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto; z-index:20; }
+  .modal .box { background:#fff; border-radius:10px; width:100%; max-width:560px; padding:20px; box-shadow:0 8px 30px rgba(0,0,0,.25); }
+  .modal .box.wide { max-width:1000px; }
+  .modal h2 { margin-bottom:14px; }
+  .form { display:grid; grid-template-columns:150px 1fr; gap:10px 14px; align-items:center; }
+  .form label { color:var(--muted); }
+  .actions { display:flex; gap:10px; margin-top:18px; align-items:center; }
+  .actions .sp { flex:1; }
+  .err { color:var(--red); min-height:18px; margin-top:10px; }
+  /* 维修明细表 */
+  .ltable th, .ltable td { padding:5px 6px; border-bottom:1px solid #eee; vertical-align:middle; }
+  .ltable input { padding:6px 7px; }
+  .ltable .c-date { width:150px; } .ltable .c-qty { width:90px; } .ltable .c-rate { width:110px; } .ltable .c-amt { width:110px; } .ltable .c-x { width:34px; }
+  .ltable td.amt { text-align:right; white-space:nowrap; }
+  .ltable tr.labour td { background:#f3f8ff; }
+  .x { border:0; background:none; color:var(--muted); cursor:pointer; font-size:18px; line-height:1; }
+  .x:hover { color:var(--red); }
+  .total { text-align:right; font-size:16px; margin-top:10px; }
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#323232; color:#fff; padding:10px 18px; border-radius:6px; z-index:30; }
+  /* 登录 */
+  .login { max-width:380px; margin:80px auto; background:#fff; border:1px solid var(--line); border-radius:10px; padding:28px; }
+  .login .logo { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+  .login .logo img { width:48px; height:48px; }
+  .login .logo span { font-size:18px; color:var(--red); }
+  .login input { margin-bottom:12px; }
+  .login .btn { width:100%; padding:9px; }
+  @media (max-width:700px) {
+    header { flex-wrap:wrap; padding:8px 12px; } header .brand { display:none; }
+    main { padding:12px; }
+    .form, .grid { grid-template-columns:1fr; gap:4px; } .form label { margin-top:6px; }
+    .hide-m { display:none; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const BASE = '', PAGE = '/admin';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const money = n => '$' + (Number(n) || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return m + '/' + d + '/' + y; };
+let TOKEN = '';
+try { TOKEN = localStorage.getItem('rk_token') || ''; } catch (e) {}
+const ST = { user: null, settings: { labourName: 'Labour', labourRate: 120 }, customers: [], view: 'customers', cid: null, records: [], sel: new Set(), filter: 'open' };
+
+async function call(method, name, body, q) {
+  const r = await fetch(BASE + '/api/' + name + (q ? '?' + new URLSearchParams(q) : ''), {
+    method, headers: Object.assign({ 'content-type': 'application/json' }, TOKEN ? { authorization: 'Bearer ' + TOKEN } : {}),
+    body: body ? JSON.stringify(body) : undefined });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && name !== 'login') { setToken(''); boot(); throw new Error(j.error || 'Please sign in'); }
+  if (!j.ok) throw new Error(j.error || ('Error ' + r.status));
+  return j.data;
+}
+function setToken(t) { TOKEN = t; try { t ? localStorage.setItem('rk_token', t) : localStorage.removeItem('rk_token'); } catch (e) {} }
+function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+// ---------- 登录 / 第一次设置 ----------
+async function boot() {
+  let s;
+  try { s = await call('GET', 'state'); } catch (e) { $('#app').innerHTML = '<div class="login">' + esc(e.message) + '</div>'; return; }
+  if (s.setup) return showSetup();
+  if (!s.user) return showLogin();
+  ST.user = s.user; ST.settings = s.settings;
+  route();
+}
+function showLogin() {
+  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.svg" alt=""><span>Road King Truck &amp; Trailer</span></div>
+    <input type="text" id="u" placeholder="Username" autocomplete="username" autocapitalize="off">
+    <input type="password" id="p" placeholder="Password" autocomplete="current-password">
+    <button class="btn pri">Sign in</button><div class="err" id="err"></div></form>`;
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    try { const d = await call('POST', 'login', { u: $('#u').value, p: $('#p').value }); setToken(d.token); boot(); }
+    catch (er) { $('#err').textContent = er.message; }
+  };
+  $('#u').focus();
+}
+function showSetup() {
+  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.svg" alt=""><span>Create admin account</span></div>
+    <input type="text" id="n" placeholder="Your name">
+    <input type="text" id="u" placeholder="Username" autocomplete="username" autocapitalize="off">
+    <input type="password" id="p" placeholder="Password (8+ characters)" autocomplete="new-password">
+    <input type="password" id="p2" placeholder="Repeat password" autocomplete="new-password">
+    <button class="btn pri">Create</button><div class="err" id="err"></div></form>`;
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    if ($('#p').value !== $('#p2').value) return $('#err').textContent = 'Passwords do not match';
+    try { const d = await call('POST', 'setup', { name: $('#n').value, u: $('#u').value, p: $('#p').value }); setToken(d.token); boot(); }
+    catch (er) { $('#err').textContent = er.message; }
+  };
+}
+
+// ---------- 页面框架 ----------
+function frame(inner) {
+  const nav = [['customers', 'Customers']].concat(ST.user.role === 'admin' ? [['settings', 'Settings']] : [['account', 'Account']]);
+  $('#app').innerHTML = `<header><img src="logo.svg" alt=""><span class="brand">Road King Truck &amp; Trailer</span>
+    <nav>${nav.map(([k, t]) => `<a data-go="${k}" class="${ST.view === k || (k === 'customers' && ST.view === 'customer') ? 'on' : ''}">${t}</a>`).join('')}</nav>
+    <span class="me">${esc(ST.user.name)}</span><a class="link" id="out">Sign out</a></header><main id="main">${inner}</main>`;
+  document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => go(a.dataset.go));
+  $('#out').onclick = () => { setToken(''); ST.user = null; history.replaceState(null, '', PAGE); boot(); };
+}
+function go(view, cid) {
+  ST.view = view; ST.cid = cid || null;
+  history.pushState(null, '', PAGE + '#' + (cid ? 'customer/' + cid : view));
+  route();
+}
+window.onpopstate = () => { const h = location.hash.slice(1); const m = h.match(/^customer\/(.+)$/); ST.view = m ? 'customer' : (h || 'customers'); ST.cid = m ? m[1] : null; if (ST.user) route(); };
+function route() {
+  if (!ST.cid) { const m = location.hash.slice(1).match(/^customer\/(.+)$/); if (m) { ST.view = 'customer'; ST.cid = m[1]; } else if (location.hash.length > 1) ST.view = location.hash.slice(1); }
+  if (ST.view === 'customer' && ST.cid) return pageCustomer();
+  if (ST.view === 'settings' && ST.user.role === 'admin') return pageSettings();
+  if (ST.view === 'account') return pageAccount();
+  ST.view = 'customers'; return pageCustomers();
+}
+
+// ---------- 客户列表 ----------
+async function pageCustomers() {
+  frame('<div class="empty">Loading…</div>');
+  ST.customers = await call('GET', 'customers');
+  const draw = () => {
+    const q = ($('#q') && $('#q').value || '').toLowerCase();
+    const list = ST.customers.filter(c => !q || [c.name, c.contact, c.phone, c.email, c.gst].join(' ').toLowerCase().includes(q));
+    $('#list').innerHTML = list.length ? `<table><tr><th>Company</th><th class="hide-m">Contact</th><th>Phone</th><th class="hide-m">Email</th><th class="num">Records</th><th class="num">Not invoiced</th><th class="hide-m">Last service</th></tr>
+      ${list.map(c => `<tr class="click" data-id="${esc(c.id)}"><td>${esc(c.name)}</td><td class="hide-m">${esc(c.contact)}</td><td>${esc(c.phone)}</td><td class="hide-m">${esc(c.email)}</td>
+        <td class="num">${c.records}</td><td class="num">${c.open ? money(c.openTotal) : ''}</td><td class="hide-m">${fmtDate(c.last)}</td></tr>`).join('')}</table>`
+      : `<div class="empty">${ST.customers.length ? 'No match' : 'No customers yet'}</div>`;
+    document.querySelectorAll('#list tr[data-id]').forEach(tr => tr.onclick = () => go('customer', tr.dataset.id));
+  };
+  $('#main').innerHTML = `<div class="bar"><h1 style="margin:0">Customers</h1><span class="sp"></span>
+    <input type="text" id="q" placeholder="Search" style="max-width:260px"><button class="btn pri" id="add">+ New customer</button></div>
+    <div class="tablewrap" id="list"></div>`;
+  $('#q').oninput = draw;
+  $('#add').onclick = () => customerForm(null, c => go('customer', c.id));
+  draw();
+}
+function customerForm(c, done) {
+  c = c || {};
+  const f = [['name', 'Company name', 'text'], ['address', 'Address', 'area'], ['gst', 'GST/HST No.', 'text'], ['contact', 'Contact', 'text'], ['phone', 'Phone', 'tel'], ['email', 'Email', 'email']];
+  const m = modal(`<h2>${c.id ? 'Edit customer' : 'New customer'}</h2><form id="cf"><div class="form">
+    ${f.map(([k, t, ty]) => `<label for="c_${k}">${t}</label>${ty === 'area' ? `<textarea id="c_${k}" rows="2">${esc(c[k])}</textarea>` : `<input type="${ty}" id="c_${k}" value="${esc(c[k])}">`}`).join('')}
+    </div><div class="err" id="cerr"></div><div class="actions"><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn pri">Save</button></div></form>`);
+  $('#c_name', m).focus();
+  $('#cf', m).onsubmit = async e => {
+    e.preventDefault();
+    const b = { id: c.id }; f.forEach(([k]) => b[k] = $('#c_' + k, m).value);
+    try { const saved = await call('POST', 'customers', b); m.remove(); toast('Saved'); done(saved); }
+    catch (er) { $('#cerr', m).textContent = er.message; }
+  };
+}
+
+// ---------- 客户页面：信息 + 维修记录 ----------
+async function pageCustomer() {
+  frame('<div class="empty">Loading…</div>');
+  const [cs, rs] = await Promise.all([call('GET', 'customers'), call('GET', 'records', null, { customer: ST.cid })]);
+  ST.customers = cs; ST.records = rs; ST.sel = new Set();
+  const c = cs.find(x => x.id === ST.cid);
+  if (!c) { $('#main').innerHTML = '<div class="empty">Customer not found</div>'; return; }
+  $('#main').innerHTML = `<div class="bar"><a class="link" data-back>← Customers</a></div>
+    <div class="card"><div class="bar"><h1 style="margin:0">${esc(c.name)}</h1><span class="sp"></span>
+      <button class="btn" id="edit">Edit</button>${ST.user.role === 'admin' ? '<button class="btn danger" id="delc">Delete</button>' : ''}</div>
+      <div class="grid"><span class="k">Address</span><span style="white-space:pre-line">${esc(c.address)}</span>
+      <span class="k">GST/HST No.</span><span>${esc(c.gst)}</span><span class="k">Contact</span><span>${esc(c.contact)}</span>
+      <span class="k">Phone</span><span>${esc(c.phone)}</span><span class="k">Email</span><span>${c.email ? `<a class="link" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</span></div></div>
+    <div class="bar"><h2>Repair records</h2>
+      <select id="flt" style="width:auto"><option value="open">Not invoiced</option><option value="done">Invoiced</option><option value="all">All</option></select>
+      <span class="sp"></span><button class="btn blue" id="inv" disabled>Create invoice</button><button class="btn pri" id="addr">+ New repair record</button></div>
+    <div class="tablewrap" id="recs"></div>`;
+  $('[data-back]').onclick = () => go('customers');
+  $('#edit').onclick = () => customerForm(c, () => pageCustomer());
+  if ($('#delc')) $('#delc').onclick = async () => {
+    if (!confirm('Delete customer "' + c.name + '"?')) return;
+    try { await call('DELETE', 'customers', null, { id: c.id }); toast('Deleted'); go('customers'); } catch (e) { alert(e.message); }
+  };
+  $('#flt').value = ST.filter;
+  $('#flt').onchange = () => { ST.filter = $('#flt').value; ST.sel = new Set(); drawRecords(); };
+  $('#addr').onclick = () => recordForm(c, null);
+  $('#inv').onclick = () => {
+    const sel = ST.records.filter(r => ST.sel.has(r.id));
+    toast('Invoice for ' + sel.length + ' record' + (sel.length > 1 ? 's' : '') + ', ' + money(sel.reduce((s, r) => s + r.total, 0)) + ' — coming soon');
+  };
+  drawRecords();
+}
+function drawRecords() {
+  const list = ST.records.filter(r => ST.filter === 'all' || (ST.filter === 'open' ? !r.invoiced : r.invoiced));
+  const box = $('#recs');
+  if (!list.length) { box.innerHTML = '<div class="empty">No repair records</div>'; updInv(); return; }
+  const selectable = list.filter(r => !r.invoiced);
+  box.innerHTML = `<table><tr><th style="width:34px"><input type="checkbox" id="all" ${selectable.length && selectable.every(r => ST.sel.has(r.id)) ? 'checked' : ''} ${selectable.length ? '' : 'disabled'}></th>
+    <th>Date</th><th>Unit</th><th>Activities</th><th class="num">Amount</th><th>Status</th></tr>
+    ${list.map(r => `<tr class="click" data-id="${esc(r.id)}">
+      <td><input type="checkbox" data-sel="${esc(r.id)}" ${ST.sel.has(r.id) ? 'checked' : ''} ${r.invoiced ? 'disabled' : ''}></td>
+      <td style="white-space:nowrap">${fmtDate(r.date)}</td><td style="white-space:nowrap">${esc(r.unitType)} ${esc(r.unitNo)}</td>
+      <td><div class="lines" style="margin:0">${r.lines.slice(0, 4).map(l => `<div>${esc(l.activity)} · ${l.qty} × ${money(l.rate)}</div>`).join('')}${r.lines.length > 4 ? `<div>+${r.lines.length - 4} more</div>` : ''}${r.notes ? `<div>${esc(r.notes)}</div>` : ''}</div></td>
+      <td class="num">${money(r.total)}</td><td>${r.invoiced ? '<span class="chip done">Invoiced</span>' : '<span class="chip">Not invoiced</span>'}</td></tr>`).join('')}</table>`;
+  box.querySelectorAll('[data-sel]').forEach(cb => { cb.onclick = e => e.stopPropagation(); cb.onchange = () => { cb.checked ? ST.sel.add(cb.dataset.sel) : ST.sel.delete(cb.dataset.sel); drawRecords(); }; });
+  const all = $('#all'); if (all) all.onchange = () => { selectable.forEach(r => all.checked ? ST.sel.add(r.id) : ST.sel.delete(r.id)); drawRecords(); };
+  box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => { const r = ST.records.find(x => x.id === tr.dataset.id); recordForm(ST.customers.find(x => x.id === ST.cid), r); });
+  updInv();
+}
+function updInv() {
+  const sel = ST.records.filter(r => ST.sel.has(r.id)), b = $('#inv');
+  if (!b) return;
+  b.disabled = !sel.length;
+  b.textContent = sel.length ? 'Create invoice (' + sel.length + ' · ' + money(sel.reduce((s, r) => s + r.total, 0)) + ')' : 'Create invoice';
+}
+
+// ---------- 维修记录：新建 / 修改 ----------
+function recordForm(cust, rec) {
+  const S = ST.settings, ro = !!(rec && rec.invoiced);
+  const isLab = a => String(a || '').trim().toLowerCase() === String(S.labourName || 'Labour').toLowerCase();
+  const r = rec ? JSON.parse(JSON.stringify(rec)) : { date: today(), unitType: 'Truck', unitNo: '', notes: '', lines: [] };
+  if (!r.lines.length) r.lines.push({ date: r.date, kind: 'item', activity: '', qty: 1, rate: '' });
+  // 以前用过的维修项目和车号，输入时可以选
+  const acts = [...new Set(ST.records.flatMap(x => x.lines.map(l => l.activity)).filter(a => a && !isLab(a)))].sort();
+  const units = [...new Set(ST.records.map(x => x.unitNo).filter(Boolean))].sort();
+  const m = modal(`<h2>${rec ? (ro ? 'Repair record (invoiced)' : 'Edit repair record') : 'New repair record'} — ${esc(cust.name)}</h2>
+    <div class="form" style="grid-template-columns:110px 1fr 110px 1fr">
+      <label>Date</label><input type="date" id="r_date" value="${esc(r.date)}">
+      <label>Unit</label><div style="display:flex;gap:8px"><select id="r_type" style="width:110px"><option>Truck</option><option>Trailer</option></select>
+        <input type="text" id="r_no" placeholder="Unit #" value="${esc(r.unitNo)}" list="dl_units"></div>
+      <label>Notes</label><input type="text" id="r_notes" value="${esc(r.notes)}" style="grid-column:span 3">
+    </div>
+    <datalist id="dl_units">${units.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
+    <datalist id="dl_acts"><option value="${esc(S.labourName)}">${acts.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <div style="overflow:auto;margin-top:16px"><table class="ltable"><thead><tr><th class="c-date">Date</th><th>Activity</th><th class="c-qty">Qty / Hours</th><th class="c-rate">Rate</th><th class="c-amt num">Amount</th><th class="c-x"></th></tr></thead><tbody id="lb"></tbody></table></div>
+    ${ro ? '' : `<div class="bar" style="margin-top:8px"><button class="btn sm" id="addl">+ Add line</button><button class="btn sm" id="addlab">+ Add ${esc(S.labourName)}</button></div>`}
+    <div class="total">Total <span id="tot"></span></div>
+    <div class="err" id="rerr"></div>
+    <div class="actions">${rec && !ro ? '<button class="btn danger" id="delr">Delete</button>' : ''}<span class="sp"></span>
+      <button class="btn" data-close>${ro ? 'Close' : 'Cancel'}</button>${ro ? '' : '<button class="btn pri" id="saver">Save</button>'}</div>`, true);
+  $('#r_type', m).value = r.unitType;
+  const draw = () => {
+    $('#lb', m).innerHTML = r.lines.map((l, i) => `<tr class="${l.kind === 'labour' ? 'labour' : ''}">
+      <td><input type="date" data-i="${i}" data-k="date" value="${esc(l.date)}"></td>
+      <td><input type="text" data-i="${i}" data-k="activity" value="${esc(l.activity)}" list="dl_acts" placeholder="Repair item or ${esc(S.labourName)}"></td>
+      <td><input type="number" data-i="${i}" data-k="qty" value="${esc(l.qty)}" step="${l.kind === 'labour' ? '0.25' : 'any'}" min="0"></td>
+      <td><input type="number" data-i="${i}" data-k="rate" value="${esc(l.rate)}" step="0.01" min="0"></td>
+      <td class="amt" id="amt${i}">${money(r2(l.qty * l.rate))}</td>
+      <td>${ro ? '' : `<button class="x" data-del="${i}" title="Remove">×</button>`}</td></tr>`).join('');
+    m.querySelectorAll('#lb input').forEach(inp => {
+      inp.disabled = ro;
+      if (inp.type === 'number') inp.onfocus = () => inp.select();   // 点进去直接输入就替换默认的 1
+      inp.oninput = () => {
+        const l = r.lines[inp.dataset.i], k = inp.dataset.k;
+        l[k] = (k === 'qty' || k === 'rate') ? (inp.value === '' ? '' : Number(inp.value)) : inp.value;
+        if (k === 'activity') {
+          const lab = isLab(inp.value);
+          if (lab && l.kind !== 'labour') { l.kind = 'labour'; if (l.rate === '' || l.rate == null) l.rate = S.labourRate; draw(); const n = m.querySelector(`[data-i="${inp.dataset.i}"][data-k="qty"]`); n && n.focus(); return; }
+          if (!lab && l.kind === 'labour') { l.kind = 'item'; inp.closest('tr').classList.remove('labour'); }
+        }
+        $('#amt' + inp.dataset.i, m).textContent = money(r2(l.qty * l.rate)); tot();
+      };
+    });
+    m.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { r.lines.splice(+b.dataset.del, 1); if (!r.lines.length) r.lines.push(newLine('item')); draw(); });
+    tot();
+  };
+  const tot = () => $('#tot', m).textContent = money(r.lines.reduce((s, l) => s + r2(l.qty * l.rate), 0));
+  const newLine = kind => ({ date: $('#r_date', m).value || today(), kind, activity: kind === 'labour' ? S.labourName : '', qty: 1, rate: kind === 'labour' ? S.labourRate : '' });
+  draw();
+  if (ro) { m.querySelectorAll('input,select').forEach(x => x.disabled = true); return; }
+  // 改表头日期时，和原日期相同的明细日期一起改
+  let lastDate = r.date;
+  $('#r_date', m).onchange = () => { const d = $('#r_date', m).value; r.lines.forEach(l => { if (!l.date || l.date === lastDate) l.date = d; }); lastDate = d; draw(); };
+  $('#addl', m).onclick = () => { r.lines.push(newLine('item')); draw(); const a = m.querySelectorAll('[data-k="activity"]'); a[a.length - 1].focus(); };
+  $('#addlab', m).onclick = () => { r.lines.push(newLine('labour')); draw(); const a = m.querySelectorAll('[data-k="qty"]'); a[a.length - 1].focus(); };
+  if (!rec) $('#r_no', m).focus();
+  $('#saver', m).onclick = async () => {
+    const b = { id: rec && rec.id, customerId: cust.id, date: $('#r_date', m).value, unitType: $('#r_type', m).value, unitNo: $('#r_no', m).value, notes: $('#r_notes', m).value,
+      lines: r.lines.map(l => ({ date: l.date, kind: l.kind, activity: l.activity, qty: l.qty === '' ? 0 : l.qty, rate: l.rate === '' ? 0 : l.rate })) };
+    try { await call('POST', 'records', b); m.remove(); toast('Saved'); pageCustomer(); }
+    catch (er) { $('#rerr', m).textContent = er.message; }
+  };
+  if ($('#delr', m)) $('#delr', m).onclick = async () => {
+    if (!confirm('Delete this repair record?')) return;
+    try { await call('DELETE', 'records', null, { id: rec.id }); m.remove(); toast('Deleted'); pageCustomer(); } catch (er) { $('#rerr', m).textContent = er.message; }
+  };
+}
+
+// ---------- 设置（管理员）/ 账号 ----------
+async function pageSettings() {
+  frame('<div class="empty">Loading…</div>');
+  const users = await call('GET', 'users');
+  $('#main').innerHTML = `<h1>Settings</h1>
+    <div class="card"><h2 style="margin-bottom:12px">${esc(ST.settings.labourName)}</h2><div class="form" style="max-width:520px">
+      <label>Name</label><input type="text" id="s_ln" value="${esc(ST.settings.labourName)}">
+      <label>Rate per hour</label><input type="number" id="s_lr" step="0.01" min="0" value="${esc(ST.settings.labourRate)}"></div>
+      <div class="actions"><button class="btn pri" id="s_save">Save</button><span class="err" id="s_err" style="margin:0"></span></div></div>
+    <div class="card"><div class="bar"><h2>Users</h2><span class="sp"></span><button class="btn" id="u_add">+ Add user</button></div>
+      <div class="tablewrap"><table><tr><th>Username</th><th>Name</th><th>Role</th><th></th></tr>
+      ${users.map(u => `<tr><td>${esc(u.u)}</td><td>${esc(u.name)}</td><td>${u.role === 'admin' ? 'Admin' : 'Staff'}</td>
+        <td class="num">${u.role === 'admin' ? '' : `<a class="link" data-pw="${esc(u.u)}">Reset password</a> &nbsp; <a class="link" data-del="${esc(u.u)}">Delete</a>`}</td></tr>`).join('')}</table></div></div>
+    ${pwCard()}`;
+  $('#s_save').onclick = async () => {
+    try { ST.settings = await call('POST', 'settings', { labourName: $('#s_ln').value, labourRate: $('#s_lr').value }); toast('Saved'); pageSettings(); }
+    catch (e) { $('#s_err').textContent = e.message; }
+  };
+  $('#u_add').onclick = () => userForm();
+  document.querySelectorAll('[data-pw]').forEach(a => a.onclick = () => userForm(users.find(u => u.u === a.dataset.pw)));
+  document.querySelectorAll('[data-del]').forEach(a => a.onclick = async () => {
+    if (!confirm('Delete user "' + a.dataset.del + '"?')) return;
+    try { await call('DELETE', 'users', null, { u: a.dataset.del }); toast('Deleted'); pageSettings(); } catch (e) { alert(e.message); }
+  });
+  pwBind();
+}
+function pageAccount() { frame('<h1>Account</h1>' + pwCard()); pwBind(); }
+function pwCard() {
+  return `<div class="card"><h2 style="margin-bottom:12px">Change my password</h2><div class="form" style="max-width:520px">
+    <label>Current password</label><input type="password" id="p_old" autocomplete="current-password">
+    <label>New password</label><input type="password" id="p_new" autocomplete="new-password">
+    <label>Repeat new password</label><input type="password" id="p_new2" autocomplete="new-password"></div>
+    <div class="actions"><button class="btn pri" id="p_save">Change password</button><span class="err" id="p_err" style="margin:0"></span></div></div>`;
+}
+function pwBind() {
+  $('#p_save').onclick = async () => {
+    if ($('#p_new').value !== $('#p_new2').value) return $('#p_err').textContent = 'Passwords do not match';
+    try { const d = await call('POST', 'password', { old: $('#p_old').value, p: $('#p_new').value }); setToken(d.token); toast('Password changed'); ['p_old', 'p_new', 'p_new2'].forEach(i => $('#' + i).value = ''); $('#p_err').textContent = ''; }
+    catch (e) { $('#p_err').textContent = e.message; }
+  };
+}
+function userForm(u) {
+  const m = modal(`<h2>${u ? 'Reset password — ' + esc(u.u) : 'Add user'}</h2><form id="uf"><div class="form">
+    ${u ? '' : '<label>Username</label><input type="text" id="u_u" autocapitalize="off"><label>Name</label><input type="text" id="u_n">'}
+    <label>Password</label><input type="password" id="u_p" autocomplete="new-password"></div>
+    <div class="err" id="u_err"></div><div class="actions"><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn pri">Save</button></div></form>`);
+  $('#uf', m).onsubmit = async e => {
+    e.preventDefault();
+    try { await call('POST', 'users', { u: u ? u.u : $('#u_u', m).value, name: u ? u.name : $('#u_n', m).value, p: $('#u_p', m).value, role: 'staff' }); m.remove(); toast('Saved'); pageSettings(); }
+    catch (er) { $('#u_err', m).textContent = er.message; }
+  };
+}
+
+function modal(html, wide) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box ${wide ? 'wide' : ''}">${html}</div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll('[data-close]').forEach(b => b.onclick = () => m.remove());
+  m.addEventListener('keydown', e => { if (e.key === 'Escape') m.remove(); });
+  return m;
+}
+boot();
+</script>
+</body>
+</html>
