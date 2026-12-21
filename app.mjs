@@ -55,7 +55,12 @@ function cleanCustomer(b) {
 function cleanRecord(b, settings) {
   const date = str(b.date, 10);
   if (!isDate(date)) throw bad('Date is required');
-  const unitType = b.unitType === 'Trailer' ? 'Trailer' : 'Truck';
+  // 车头 / 车厢：可以都选；选了的必须填号码
+  const truck = !!b.truck, trailer = !!b.trailer;
+  const truckNo = truck ? str(b.truckNo, 60) : '', trailerNo = trailer ? str(b.trailerNo, 60) : '';
+  if (!truck && !trailer) throw bad('Tick Truck or Trailer');
+  if (truck && !truckNo) throw bad('Enter the Truck #');
+  if (trailer && !trailerNo) throw bad('Enter the Trailer #');
   const lines = (Array.isArray(b.lines) ? b.lines : []).map(l => {
     const labour = l.kind === 'labour';
     const activity = labour ? (str(l.activity, 300) || settings.labourName || 'Labour') : str(l.activity, 300);
@@ -64,7 +69,7 @@ function cleanRecord(b, settings) {
   }).filter(l => l.activity || l.qty || l.rate);
   if (!lines.length) throw bad('Add at least one line');
   for (const l of lines) if (!l.activity) throw bad('Every line needs an Activity');
-  return { date, unitType, unitNo: str(b.unitNo, 60), notes: str(b.notes, 1000), lines, total: r2(lines.reduce((s, l) => s + l.amount, 0)) };
+  return { date, truck, truckNo, trailer, trailerNo, notes: str(b.notes, 1000), lines, total: r2(lines.reduce((s, l) => s + l.amount, 0)) };
 }
 const bad = m => Object.assign(new Error(m), { status: 400 });
 // Labour 默认工时单价固定 $100/小时（Settings 里已不再提供修改）

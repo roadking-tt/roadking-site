@@ -62,6 +62,9 @@
   .form.form4 { grid-template-columns:110px 1fr 110px 1fr; } .form4 .span3 { grid-column:span 3; }
   .form { display:grid; grid-template-columns:150px 1fr; gap:10px 14px; align-items:center; }
   .form label { color:var(--muted); }
+  .form label.chk { color:var(--ink); display:flex; align-items:center; gap:8px; cursor:pointer; }
+  .form label.chk input { width:20px; height:20px; margin:0; }
+  input:disabled { background:#f1f3f4; color:#9aa0a6; }
   .actions { display:flex; gap:10px; margin-top:18px; align-items:center; }
   .actions .sp { flex:1; }
   .err { color:var(--danger); min-height:18px; margin-top:10px; }
@@ -92,7 +95,7 @@
     .btn { padding:10px 14px; }
     .bar .btn, .bar select { flex:1 1 auto; }
     #q { max-width:none !important; flex:1 1 100%; }
-    .form, .grid, .form.form4 { grid-template-columns:1fr; gap:4px; } .form label { margin-top:6px; } .form4 .span3 { grid-column:auto; }
+    .form, .grid, .form.form4 { grid-template-columns:1fr; gap:4px; } .form label { margin-top:6px; } .form4 .span3 { grid-column:auto; } .form4 .nl, .form4 #r_notes { order:9; }
     .hide-m { display:none; }
     .card { padding:14px; }
     th, td { padding:8px 6px; }
@@ -321,6 +324,13 @@ async function pageCustomer() {
   };
   drawRecords();
 }
+function unitText(r) {
+  const a = [];
+  if (r.truck) a.push('Truck ' + r.truckNo);
+  if (r.trailer) a.push('Trailer ' + r.trailerNo);
+  if (!a.length && r.unitNo) a.push((r.unitType || 'Truck') + ' ' + r.unitNo);
+  return a.join(' · ');
+}
 function drawRecords() {
   const list = ST.records.filter(r => ST.filter === 'all' || (ST.filter === 'open' ? !r.invoiced : r.invoiced));
   const box = $('#recs');
@@ -330,7 +340,7 @@ function drawRecords() {
     <th>Date</th><th>Unit</th><th>Activities</th><th class="num">Amount</th><th>Status</th></tr>
     ${list.map(r => `<tr class="click" data-id="${esc(r.id)}">
       <td class="r-cb"><input type="checkbox" data-sel="${esc(r.id)}" ${ST.sel.has(r.id) ? 'checked' : ''} ${r.invoiced ? 'disabled' : ''}></td>
-      <td class="r-date" style="white-space:nowrap">${fmtDate(r.date)}</td><td class="r-unit" style="white-space:nowrap">${esc(r.unitType)} ${esc(r.unitNo)}</td>
+      <td class="r-date" style="white-space:nowrap">${fmtDate(r.date)}</td><td class="r-unit">${esc(unitText(r))}</td>
       <td class="r-act"><div class="lines" style="margin:0">${r.lines.slice(0, 4).map(l => `<div>${esc(l.activity)} · ${l.qty} × ${money(l.rate)}</div>`).join('')}${r.lines.length > 4 ? `<div>+${r.lines.length - 4} more</div>` : ''}${r.notes ? `<div>${esc(r.notes)}</div>` : ''}</div></td>
       <td class="num r-amt">${money(r.total)}</td><td class="r-st">${r.invoiced ? '<span class="chip done">Invoiced</span>' : '<span class="chip">Not invoiced</span>'}</td></tr>`).join('')}</table>`;
   box.querySelectorAll('[data-sel]').forEach(cb => { cb.onclick = e => e.stopPropagation(); cb.onchange = () => { cb.checked ? ST.sel.add(cb.dataset.sel) : ST.sel.delete(cb.dataset.sel); drawRecords(); }; });
@@ -349,19 +359,23 @@ function updInv() {
 function recordForm(cust, rec) {
   const S = ST.settings, ro = !!(rec && rec.invoiced);
   const isLab = a => String(a || '').trim().toLowerCase() === String(S.labourName || 'Labour').toLowerCase();
-  const r = rec ? JSON.parse(JSON.stringify(rec)) : { date: today(), unitType: 'Truck', unitNo: '', notes: '', lines: [] };
+  const r = rec ? JSON.parse(JSON.stringify(rec)) : { date: today(), truck: false, truckNo: '', trailer: false, trailerNo: '', notes: '', lines: [] };
+  if (rec && rec.unitNo && !rec.truck && !rec.trailer) { if (rec.unitType === 'Trailer') { r.trailer = true; r.trailerNo = rec.unitNo; } else { r.truck = true; r.truckNo = rec.unitNo; } }   // 旧记录
   if (!r.lines.length) r.lines.push({ date: r.date, kind: 'item', activity: '', qty: 1, rate: '' });
   // 以前用过的维修项目和车号，输入时可以选
   const acts = [...new Set(ST.records.flatMap(x => x.lines.map(l => l.activity)).filter(a => a && !isLab(a)))].sort();
-  const units = [...new Set(ST.records.map(x => x.unitNo).filter(Boolean))].sort();
+  const uniq = a => [...new Set(a.filter(Boolean))].sort();
+  const trucks = uniq(ST.records.map(x => x.truckNo || (x.unitType !== 'Trailer' && x.unitNo)));
+  const trailers = uniq(ST.records.map(x => x.trailerNo || (x.unitType === 'Trailer' && x.unitNo)));
   const m = modal(`<h2>${rec ? (ro ? 'Repair record (invoiced)' : 'Edit repair record') : 'New repair record'} — ${esc(cust.businessName || cust.name)}</h2>
     <div class="form form4">
       <label>Date</label><input type="date" id="r_date" value="${esc(r.date)}">
-      <label>Unit</label><div style="display:flex;gap:8px"><select id="r_type" style="width:110px"><option>Truck</option><option>Trailer</option></select>
-        <input type="text" id="r_no" placeholder="Unit #" value="${esc(r.unitNo)}" list="dl_units"></div>
-      <label>Notes</label><input type="text" id="r_notes" class="span3" value="${esc(r.notes)}">
+      <label class="chk"><input type="checkbox" id="r_tk" ${r.truck ? 'checked' : ''}> Truck</label><input type="text" id="r_tkno" placeholder="Truck #" value="${esc(r.truckNo)}" list="dl_trucks">
+      <label class="nl">Notes</label><input type="text" id="r_notes" value="${esc(r.notes)}">
+      <label class="chk"><input type="checkbox" id="r_tl" ${r.trailer ? 'checked' : ''}> Trailer</label><input type="text" id="r_tlno" placeholder="Trailer #" value="${esc(r.trailerNo)}" list="dl_trailers">
     </div>
-    <datalist id="dl_units">${units.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
+    <datalist id="dl_trucks">${trucks.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
+    <datalist id="dl_trailers">${trailers.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
     <datalist id="dl_acts">${acts.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
     <div style="overflow:auto;margin-top:16px"><table class="ltable"><thead><tr><th>Activity</th><th class="c-qty">Qty / Hours</th><th class="c-rate">Rate</th><th class="c-amt num">Amount</th><th class="c-x"></th></tr></thead><tbody id="lb"></tbody></table></div>
     ${ro ? '' : `<div class="bar" style="margin-top:8px"><button class="btn sm" id="addl">+ Add line</button><button class="btn sm" id="addlab">+ Add ${esc(S.labourName)}</button></div>`}
@@ -369,7 +383,9 @@ function recordForm(cust, rec) {
     <div class="err" id="rerr"></div>
     <div class="actions">${rec && !ro ? '<button class="btn danger" id="delr">Delete</button>' : ''}<span class="sp"></span>
       <button class="btn" data-close>${ro ? 'Close' : 'Cancel'}</button>${ro ? '' : '<button class="btn pri" id="saver">Save</button>'}</div>`, true);
-  $('#r_type', m).value = r.unitType;
+  // 勾选了才能填号码
+  const unitBox = (cb, no) => { const sync = () => { $(no, m).disabled = ro || !$(cb, m).checked; }; $(cb, m).onchange = () => { sync(); if ($(cb, m).checked) $(no, m).focus(); }; sync(); };
+  unitBox('#r_tk', '#r_tkno'); unitBox('#r_tl', '#r_tlno');
   const draw = () => {
     $('#lb', m).innerHTML = r.lines.map((l, i) => `<tr class="${l.kind === 'labour' ? 'labour' : ''}">
       <td class="c-act"><input type="text" data-i="${i}" data-k="activity" value="${esc(l.activity)}" list="dl_acts" placeholder="Repair item"></td>
@@ -403,9 +419,8 @@ function recordForm(cust, rec) {
   $('#r_date', m).onchange = () => { const d = $('#r_date', m).value; r.lines.forEach(l => { if (!l.date || l.date === lastDate) l.date = d; }); lastDate = d; draw(); };
   $('#addl', m).onclick = () => { r.lines.push(newLine('item')); draw(); const a = m.querySelectorAll('[data-k="activity"]'); a[a.length - 1].focus(); };
   $('#addlab', m).onclick = () => { r.lines.push(newLine('labour')); draw(); const a = m.querySelectorAll('[data-k="qty"]'); a[a.length - 1].focus(); };
-  if (!rec) $('#r_no', m).focus();
   $('#saver', m).onclick = async () => {
-    const b = { id: rec && rec.id, customerId: cust.id, date: $('#r_date', m).value, unitType: $('#r_type', m).value, unitNo: $('#r_no', m).value, notes: $('#r_notes', m).value,
+    const b = { id: rec && rec.id, customerId: cust.id, date: $('#r_date', m).value, truck: $('#r_tk', m).checked, truckNo: $('#r_tkno', m).value, trailer: $('#r_tl', m).checked, trailerNo: $('#r_tlno', m).value, notes: $('#r_notes', m).value,
       lines: r.lines.map(l => ({ date: $('#r_date', m).value, kind: l.kind, activity: l.activity, qty: l.qty === '' ? 0 : l.qty, rate: l.rate === '' ? 0 : l.rate })) };
     try { await call('POST', 'records', b); m.remove(); toast('Saved'); pageCustomer(); }
     catch (er) { $('#rerr', m).textContent = er.message; }
