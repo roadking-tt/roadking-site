@@ -12,7 +12,7 @@
   b, strong, h1, h2, h3, th { font-weight:normal; }
   button, input, select, textarea { font:inherit; }
   header { display:flex; align-items:center; gap:18px; background:#fff; border-bottom:1px solid var(--line); padding:8px 20px; position:sticky; top:0; z-index:5; }
-  header img { height:72px; width:auto; }
+  header img { height:48px; width:auto; margin-right:8px; }
   header .brand { font-size:17px; color:var(--ink); margin-right:12px; white-space:nowrap; }
   header nav { display:flex; gap:4px; flex:1; }
   header nav a { padding:7px 12px; border-radius:6px; color:var(--ink); text-decoration:none; cursor:pointer; }
@@ -82,7 +82,7 @@
   .login input { margin-bottom:12px; }
   .login .btn { width:100%; padding:9px; }
   @media (max-width:700px) {
-    header { flex-wrap:wrap; padding:8px 12px; gap:8px 12px; } header .brand { display:none; } header img { height:56px; }
+    header { flex-wrap:wrap; padding:8px 12px; gap:8px 12px; } header img { height:44px; }
     header nav { order:3; flex-basis:100%; } header nav a { flex:1; text-align:center; padding:9px 12px; }
     header .me { margin-left:auto; font-size:13px; }
     main { padding:12px; }
@@ -166,7 +166,7 @@ async function boot() {
   route();
 }
 function showLogin() {
-  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.png" alt="Roadking logo"><span>Roadking Truck and Trailer Centre Inc.</span></div>
+  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.png" alt="Roadking logo"></div>
     <input type="text" id="u" placeholder="Username" autocomplete="username" autocapitalize="off">
     <input type="password" id="p" placeholder="Password" autocomplete="current-password">
     <button class="btn pri">Sign in</button><div class="err" id="err"></div></form>`;
@@ -195,7 +195,7 @@ function showSetup() {
 // ---------- 页面框架 ----------
 function frame(inner) {
   const nav = [['customers', 'Customers']].concat(ST.user.role === 'admin' ? [['settings', 'Settings']] : [['account', 'Account']]);
-  $('#app').innerHTML = `<header><img src="logo.png" alt="Roadking logo"><span class="brand">Roadking Truck and Trailer Centre Inc.</span>
+  $('#app').innerHTML = `<header><img src="logo.png" alt="Roadking logo">
     <nav>${nav.map(([k, t]) => `<a data-go="${k}" class="${ST.view === k || (k === 'customers' && ST.view === 'customer') ? 'on' : ''}">${t}</a>`).join('')}</nav>
     <span class="me">Username: ${esc(ST.user.u)}</span><a class="link" id="out">Sign out</a></header><main id="main">${inner}</main>`;
   document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => go(a.dataset.go));
