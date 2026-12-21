@@ -5,7 +5,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadking Truck and Trailer Centre Inc.</title>
-<link rel="icon" href="favicon.png?v=7" type="image/png">
+<link rel="icon" href="favicon.png?v=8" type="image/png">
 <style>
   :root { --pri:#1a73e8; --ink:#1f2328; --line:#d0d5dd; --muted:#667085; --bg:#f4f5f7; --blue:#1a73e8; --danger:#d93025; }
   * { box-sizing:border-box; }
@@ -13,7 +13,7 @@
   b, strong, h1, h2, h3, th { font-weight:normal; }
   button, input, select, textarea { font:inherit; }
   header { display:flex; align-items:center; gap:18px; background:#fff; border-bottom:1px solid var(--line); padding:8px 20px; position:sticky; top:0; z-index:5; }
-  header img { height:48px; width:auto; margin-right:8px; }
+  header img { height:40px; width:auto; margin-right:8px; }
   header .brand { font-size:17px; color:var(--ink); margin-right:12px; white-space:nowrap; }
   header nav { display:flex; gap:4px; flex:1; }
   header nav a { padding:7px 12px; border-radius:6px; color:var(--ink); text-decoration:none; cursor:pointer; }
@@ -81,12 +81,12 @@
   /* 登录 */
   .login { max-width:380px; margin:80px auto; background:#fff; border:1px solid var(--line); border-radius:10px; padding:28px; }
   .login .logo { display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; margin-bottom:20px; }
-  .login .logo img { height:150px; width:auto; }
+  .login .logo img { width:min(320px, 100%); height:auto; }
   .login .logo span { font-size:18px; color:var(--ink); }
   .login input { margin-bottom:12px; }
   .login .btn { width:100%; padding:9px; }
   @media (max-width:700px) {
-    header { flex-wrap:wrap; padding:8px 12px; gap:8px 12px; } header img { height:44px; }
+    header { flex-wrap:wrap; padding:8px 12px; gap:8px 12px; } header img { height:30px; }
     header nav { order:3; flex-basis:100%; } header nav a { flex:1; text-align:center; padding:9px 12px; }
     header .me { margin-left:auto; font-size:13px; }
     main { padding:12px; }
@@ -209,7 +209,7 @@ async function boot() {
   route();
 }
 function showLogin() {
-  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.png?v=7" alt="Roadking logo"></div>
+  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.png?v=8" alt="Roadking logo"></div>
     <input type="text" id="u" placeholder="Username" autocomplete="username" autocapitalize="off">
     <input type="password" id="p" placeholder="Password" autocomplete="current-password">
     <button class="btn pri">Sign in</button><div class="err" id="err"></div></form>`;
@@ -221,7 +221,7 @@ function showLogin() {
   $('#u').focus();
 }
 function showSetup() {
-  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.png?v=7" alt="Roadking logo"><span>Create admin account</span></div>
+  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.png?v=8" alt="Roadking logo"><span>Create admin account</span></div>
     <input type="text" id="n" placeholder="Your name">
     <input type="text" id="u" placeholder="Username" autocomplete="username" autocapitalize="off">
     <input type="password" id="p" placeholder="Password (8+ characters)" autocomplete="new-password">
@@ -238,7 +238,7 @@ function showSetup() {
 // ---------- 页面框架 ----------
 function frame(inner) {
   const nav = [['customers', 'Customers']].concat(ST.user.role === 'admin' ? [['settings', 'Settings']] : []);
-  $('#app').innerHTML = `<header><img src="logo.png?v=7" alt="Roadking logo">
+  $('#app').innerHTML = `<header><img src="logo.png?v=8" alt="Roadking logo">
     <nav>${nav.map(([k, t]) => `<a data-go="${k}" class="${ST.view === k || (k === 'customers' && ST.view === 'customer') ? 'on' : ''}">${t}</a>`).join('')}</nav>
     <span class="me">Username: ${esc(ST.user.u)}</span><a class="link" id="out">Sign out</a></header><main id="main">${inner}</main>`;
   document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => go(a.dataset.go));
