@@ -9,30 +9,20 @@
 <style>
   * { box-sizing:border-box; }
   body { margin:0; font-family:Arial, Helvetica, sans-serif; color:#1f2328; background:#fff; display:flex; flex-direction:column; min-height:100vh; }
-  header { display:flex; align-items:center; gap:12px; padding:14px 28px; border-bottom:1px solid #eee; }
-  header img { height:80px; width:auto; }
-  .hero img { height:340px; width:auto; margin-bottom:28px; }
-  header span { font-size:19px; color:#1f2328; }
-  .hero { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:80px 24px;
-    background:linear-gradient(135deg, #1f2328 0%, #174ea6 100%); color:#fff; }
-  .hero h1 { font-size:38px; font-weight:normal; margin:0 0 14px; letter-spacing:.5px; }
-  .hero p { font-size:20px; margin:0; color:#e8e8e8; }
-  main { max-width:960px; margin:0 auto; padding:48px 24px; }
-  footer { border-top:1px solid #eee; padding:18px 28px; display:flex; justify-content:space-between; color:#777; font-size:13px; }
-  footer { gap:16px; }
-  footer a { color:#777; text-decoration:none; white-space:nowrap; }
-  footer a:hover { color:#1a73e8; }
-  @media (max-width:600px) { .hero h1 { font-size:26px; } .hero img { height:240px; } header img { height:64px; } header span { font-size:15px; } .hero p { font-size:17px; } }
+  header { display:flex; align-items:center; justify-content:flex-end; padding:14px 24px; border-bottom:1px solid #eee; }
+  .signin { display:inline-block; background:#1a73e8; color:#fff; text-decoration:none; padding:10px 22px; border-radius:8px; font-size:15px; }
+  .signin:hover { background:#1765cc; }
+  .hero { flex:1; display:flex; align-items:center; justify-content:center; padding:48px 24px;
+    background:linear-gradient(135deg, #1f2328 0%, #174ea6 100%); }
+  .hero img { height:420px; max-height:70vh; max-width:85vw; width:auto; object-fit:contain; }
+  footer { border-top:1px solid #eee; padding:14px 24px; text-align:center; color:#777; font-size:12px; }
+  @media (max-width:600px) { header { padding:10px 14px; } .hero img { height:300px; } }
 </style>
 </head>
 <body>
-<header><img src="logo.png" alt="Roadking logo"><span>Roadking Truck and Trailer Centre Inc.</span></header>
-<section class="hero">
-  <img src="logo.png" alt="Roadking logo">
-  <h1>Roadking Truck and Trailer Centre Inc.</h1>
-  <p>Truck &amp; Trailer Repair</p>
-</section>
-<footer><span>© <span id="y"></span> Roadking Truck and Trailer Centre Inc.</span><a href="/admin">Staff sign in</a></footer>
+<header><a class="signin" href="/admin">Sign in</a></header>
+<section class="hero"><img src="logo.png" alt="Roadking Truck and Trailer Centre Inc."></section>
+<footer>© <span id="y"></span> Roadking Truck and Trailer Centre Inc.</footer>
 <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
 </body>
 </html>
