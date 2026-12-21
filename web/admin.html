@@ -129,6 +129,45 @@
     input[type=checkbox] { width:20px; height:20px; }
   }
 </style>
+<script>
+/* 手机下拉刷新：在页面最顶部往下拉，松手后刷新页面 */
+(function () {
+  if (!('ontouchstart' in window)) return;
+  var ind = document.createElement('div');
+  ind.id = 'ptr';
+  ind.innerHTML = '<span>&#8595;</span>';
+  ind.style.cssText = 'position:fixed;top:0;left:50%;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;color:#1a73e8;font-size:22px;z-index:99;transform:translateY(-60px);transition:transform .2s;pointer-events:none';
+  document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(ind); });
+  var y0 = null, dist = 0, LIMIT = 70;
+  function atTop(t) {
+    if ((window.scrollY || document.documentElement.scrollTop) > 0) return false;
+    for (var el = t; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return false;
+    return true;
+  }
+  document.addEventListener('touchstart', function (e) {
+    y0 = null; dist = 0;
+    if (e.touches.length !== 1 || document.querySelector('.modal') || !atTop(e.target)) return;
+    y0 = e.touches[0].clientY; ind.style.transition = 'none';
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (y0 === null) return;
+    var dy = e.touches[0].clientY - y0;
+    if (dy <= 0) { dist = 0; ind.style.transform = 'translateY(-60px)'; return; }
+    dist = Math.min(dy * 0.5, 100);
+    ind.style.transform = 'translateY(' + (dist - 44) + 'px)';
+    ind.firstChild.style.transform = dist >= LIMIT ? 'rotate(180deg)' : '';
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchend', function () {
+    if (y0 === null) return;
+    y0 = null; ind.style.transition = 'transform .2s';
+    if (dist >= LIMIT) { ind.innerHTML = '<span style="display:inline-block;animation:ptrspin .8s linear infinite">&#8635;</span>'; ind.style.transform = 'translateY(16px)'; location.reload(); }
+    else ind.style.transform = 'translateY(-60px)';
+    dist = 0;
+  });
+  var st = document.createElement('style'); st.textContent = '@keyframes ptrspin{to{transform:rotate(360deg)}}'; document.head.appendChild(st);
+})();
+</script>
 </head>
 <body>
 <div id="app"></div>
