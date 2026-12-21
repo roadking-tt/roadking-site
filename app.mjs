@@ -67,8 +67,9 @@ function cleanRecord(b, settings) {
   return { date, unitType, unitNo: str(b.unitNo, 60), notes: str(b.notes, 1000), lines, total: r2(lines.reduce((s, l) => s + l.amount, 0)) };
 }
 const bad = m => Object.assign(new Error(m), { status: 400 });
-const DEF_SETTINGS = { labourName: 'Labour', labourRate: 120 };
-async function settings() { return Object.assign({}, DEF_SETTINGS, (await S.get('config', 'settings')) || {}); }
+// Labour 默认工时单价固定 $100/小时（Settings 里已不再提供修改）
+const DEF_SETTINGS = { labourName: 'Labour', labourRate: 100 };
+async function settings() { return Object.assign({}, DEF_SETTINGS); }
 
 // ---------- 接口 ----------
 const api = {

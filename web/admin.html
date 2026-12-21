@@ -182,7 +182,7 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const fmtDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return m + '/' + d + '/' + y; };
 let TOKEN = '';
 try { TOKEN = localStorage.getItem('rk_token') || ''; } catch (e) {}
-const ST = { user: null, settings: { labourName: 'Labour', labourRate: 120 }, customers: [], view: 'customers', cid: null, records: [], sel: new Set(), filter: 'open' };
+const ST = { user: null, settings: { labourName: 'Labour', labourRate: 100 }, customers: [], view: 'customers', cid: null, records: [], sel: new Set(), filter: 'open' };
 
 async function call(method, name, body, q) {
   const r = await fetch(BASE + '/api/' + name + (q ? '?' + new URLSearchParams(q) : ''), {
