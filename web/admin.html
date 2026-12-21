@@ -6,17 +6,17 @@
 <title>Road King Truck &amp; Trailer</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
-  :root { --red:#b3261e; --line:#dadce0; --muted:#5f6368; --bg:#f6f7f9; --blue:#1a73e8; }
+  :root { --pri:#1a73e8; --ink:#1f2328; --line:#d0d5dd; --muted:#667085; --bg:#f4f5f7; --blue:#1a73e8; --danger:#d93025; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:#202124; background:var(--bg); }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:var(--ink); background:var(--bg); }
   b, strong, h1, h2, h3, th { font-weight:normal; }
   button, input, select, textarea { font:inherit; }
   header { display:flex; align-items:center; gap:18px; background:#fff; border-bottom:1px solid var(--line); padding:8px 20px; position:sticky; top:0; z-index:5; }
   header img { width:34px; height:34px; }
-  header .brand { font-size:17px; color:var(--red); margin-right:12px; white-space:nowrap; }
+  header .brand { font-size:17px; color:var(--ink); margin-right:12px; white-space:nowrap; }
   header nav { display:flex; gap:4px; flex:1; }
-  header nav a { padding:7px 12px; border-radius:6px; color:#202124; text-decoration:none; cursor:pointer; }
-  header nav a.on { background:#fce8e6; color:var(--red); }
+  header nav a { padding:7px 12px; border-radius:6px; color:var(--ink); text-decoration:none; cursor:pointer; }
+  header nav a.on { background:#e8f0fe; color:var(--pri); }
   header .me { color:var(--muted); white-space:nowrap; }
   main { max-width:1200px; margin:0 auto; padding:20px; }
   h1 { font-size:22px; margin:0 0 14px; }
@@ -24,13 +24,13 @@
   .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
   .bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
   .bar .sp { flex:1; }
-  .btn { border:1px solid var(--line); background:#fff; color:#202124; padding:7px 14px; border-radius:6px; cursor:pointer; white-space:nowrap; }
+  .btn { border:1px solid var(--line); background:#fff; color:var(--ink); padding:7px 14px; border-radius:6px; cursor:pointer; white-space:nowrap; }
   .btn:hover { background:#f1f3f4; }
-  .btn.pri { background:var(--red); border-color:var(--red); color:#fff; }
-  .btn.pri:hover { background:#9a1f19; }
+  .btn.pri { background:var(--pri); border-color:var(--pri); color:#fff; }
+  .btn.pri:hover { background:#1765cc; }
   .btn.blue { background:var(--blue); border-color:var(--blue); color:#fff; }
   .btn.blue:disabled { background:#a8c7fa; border-color:#a8c7fa; cursor:default; }
-  .btn.danger { color:var(--red); }
+  .btn.danger { color:var(--ink); }
   .btn.sm { padding:3px 9px; font-size:13px; }
   .link { color:var(--blue); cursor:pointer; text-decoration:none; }
   input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], input[type=password], select, textarea {
@@ -62,7 +62,7 @@
   .form label { color:var(--muted); }
   .actions { display:flex; gap:10px; margin-top:18px; align-items:center; }
   .actions .sp { flex:1; }
-  .err { color:var(--red); min-height:18px; margin-top:10px; }
+  .err { color:var(--danger); min-height:18px; margin-top:10px; }
   /* 维修明细表 */
   .ltable th, .ltable td { padding:5px 6px; border-bottom:1px solid #eee; vertical-align:middle; }
   .ltable input { padding:6px 7px; }
@@ -70,14 +70,14 @@
   .ltable td.amt { text-align:right; white-space:nowrap; }
   .ltable tr.labour td { background:#f3f8ff; }
   .x { border:0; background:none; color:var(--muted); cursor:pointer; font-size:18px; line-height:1; }
-  .x:hover { color:var(--red); }
+  .x:hover { color:var(--ink); }
   .total { text-align:right; font-size:16px; margin-top:10px; }
   .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#323232; color:#fff; padding:10px 18px; border-radius:6px; z-index:30; }
   /* 登录 */
   .login { max-width:380px; margin:80px auto; background:#fff; border:1px solid var(--line); border-radius:10px; padding:28px; }
   .login .logo { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
   .login .logo img { width:48px; height:48px; }
-  .login .logo span { font-size:18px; color:var(--red); }
+  .login .logo span { font-size:18px; color:var(--ink); }
   .login input { margin-bottom:12px; }
   .login .btn { width:100%; padding:9px; }
   @media (max-width:700px) {
