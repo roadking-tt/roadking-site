@@ -5,7 +5,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadking Truck and Trailer Centre Inc.</title>
-<link rel="icon" href="favicon.png?v=8" type="image/png">
+<link rel="icon" href="favicon.png?v=10" type="image/png">
 <style>
   :root { --pri:#1a73e8; --ink:#1f2328; --line:#d0d5dd; --muted:#667085; --bg:#f4f5f7; --blue:#1a73e8; --danger:#d93025; }
   * { box-sizing:border-box; }
@@ -209,7 +209,7 @@ async function boot() {
   route();
 }
 function showLogin() {
-  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.svg?v=9" alt="Roadking logo"></div>
+  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.svg?v=10" alt="Roadking logo"></div>
     <input type="text" id="u" placeholder="Username" autocomplete="username" autocapitalize="off">
     <input type="password" id="p" placeholder="Password" autocomplete="current-password">
     <button class="btn pri">Sign in</button><div class="err" id="err"></div></form>`;
@@ -221,7 +221,7 @@ function showLogin() {
   $('#u').focus();
 }
 function showSetup() {
-  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.svg?v=9" alt="Roadking logo"><span>Create admin account</span></div>
+  $('#app').innerHTML = `<form class="login" id="f"><div class="logo"><img src="logo.svg?v=10" alt="Roadking logo"><span>Create admin account</span></div>
     <input type="text" id="n" placeholder="Your name">
     <input type="text" id="u" placeholder="Username" autocomplete="username" autocapitalize="off">
     <input type="password" id="p" placeholder="Password (8+ characters)" autocomplete="new-password">
@@ -238,7 +238,7 @@ function showSetup() {
 // ---------- 页面框架 ----------
 function frame(inner) {
   const nav = [['customers', 'Customers']].concat(ST.user.role === 'admin' ? [['settings', 'Settings']] : []);
-  $('#app').innerHTML = `<header><img src="logo.svg?v=9" alt="Roadking logo">
+  $('#app').innerHTML = `<header><img src="logo.svg?v=10" alt="Roadking logo">
     <nav>${nav.map(([k, t]) => `<a data-go="${k}" class="${ST.view === k || (k === 'customers' && ST.view === 'customer') ? 'on' : ''}">${t}</a>`).join('')}</nav>
     <span class="me">Username: ${esc(ST.user.u)}</span><a class="link" id="out">Sign out</a></header><main id="main">${inner}</main>`;
   document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => go(a.dataset.go));
