@@ -68,7 +68,7 @@
   /* 维修明细表 */
   .ltable th, .ltable td { padding:5px 6px; border-bottom:1px solid #eee; vertical-align:middle; }
   .ltable input { padding:6px 7px; }
-  .ltable .c-date { width:150px; } .ltable .c-qty { width:90px; } .ltable .c-rate { width:110px; } .ltable .c-amt { width:110px; } .ltable .c-x { width:34px; }
+  .ltable .c-qty { width:90px; } .ltable .c-rate { width:110px; } .ltable .c-amt { width:110px; } .ltable .c-x { width:34px; }
   .ltable td.amt { text-align:right; white-space:nowrap; }
   .ltable tr.labour td { background:#f3f8ff; }
   .x { border:0; background:none; color:var(--muted); cursor:pointer; font-size:18px; line-height:1; }
@@ -105,12 +105,12 @@
     /* 维修明细：手机上每一条是一张小卡片 */
     .ltable, .ltable tbody { display:block; }
     .ltable thead { display:none; }
-    .ltable tr { display:grid; grid-template-columns:1fr 1fr 1fr 34px; grid-template-areas:"act act act x" "date date date date" "qty rate amt amt"; gap:6px 8px; padding:10px; margin-bottom:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .ltable tr { display:grid; grid-template-columns:1fr 1fr 1fr 34px; grid-template-areas:"act act act x" "qty rate amt amt"; gap:6px 8px; padding:10px; margin-bottom:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
     .ltable tr.labour { background:#f3f8ff; }
     .ltable td { display:block; border:0; padding:0; background:none !important; width:auto !important; }
     .ltable td[data-label]::before { content:attr(data-label); display:block; font-size:12px; color:var(--muted); margin-bottom:2px; }
     .ltable .c-act { grid-area:act; } .ltable .c-x { grid-area:x; text-align:center; align-self:center; }
-    .ltable .c-date { grid-area:date; } .ltable .c-qty { grid-area:qty; } .ltable .c-rate { grid-area:rate; }
+    .ltable .c-qty { grid-area:qty; } .ltable .c-rate { grid-area:rate; }
     .ltable .c-amt { grid-area:amt; text-align:right; font-size:15px; align-self:end; padding-bottom:8px; }
     .ltable input { min-width:0; width:100%; }
     .ltable input { padding:8px 7px; }
@@ -363,7 +363,7 @@ function recordForm(cust, rec) {
     </div>
     <datalist id="dl_units">${units.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
     <datalist id="dl_acts">${acts.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
-    <div style="overflow:auto;margin-top:16px"><table class="ltable"><thead><tr><th class="c-date">Date</th><th>Activity</th><th class="c-qty">Qty / Hours</th><th class="c-rate">Rate</th><th class="c-amt num">Amount</th><th class="c-x"></th></tr></thead><tbody id="lb"></tbody></table></div>
+    <div style="overflow:auto;margin-top:16px"><table class="ltable"><thead><tr><th>Activity</th><th class="c-qty">Qty / Hours</th><th class="c-rate">Rate</th><th class="c-amt num">Amount</th><th class="c-x"></th></tr></thead><tbody id="lb"></tbody></table></div>
     ${ro ? '' : `<div class="bar" style="margin-top:8px"><button class="btn sm" id="addl">+ Add line</button><button class="btn sm" id="addlab">+ Add ${esc(S.labourName)}</button></div>`}
     <div class="total">Total <span id="tot"></span></div>
     <div class="err" id="rerr"></div>
@@ -372,7 +372,6 @@ function recordForm(cust, rec) {
   $('#r_type', m).value = r.unitType;
   const draw = () => {
     $('#lb', m).innerHTML = r.lines.map((l, i) => `<tr class="${l.kind === 'labour' ? 'labour' : ''}">
-      <td class="c-date" data-label="Date"><input type="date" data-i="${i}" data-k="date" value="${esc(l.date)}"></td>
       <td class="c-act"><input type="text" data-i="${i}" data-k="activity" value="${esc(l.activity)}" list="dl_acts" placeholder="Repair item"></td>
       <td class="c-qty" data-label="${l.kind === 'labour' ? 'Hours' : 'Qty'}"><input type="number" inputmode="decimal" data-i="${i}" data-k="qty" value="${esc(l.qty)}" step="${l.kind === 'labour' ? '0.25' : 'any'}" min="0"></td>
       <td class="c-rate" data-label="Rate"><input type="number" inputmode="decimal" data-i="${i}" data-k="rate" value="${esc(l.rate)}" step="0.01" min="0"></td>
@@ -407,7 +406,7 @@ function recordForm(cust, rec) {
   if (!rec) $('#r_no', m).focus();
   $('#saver', m).onclick = async () => {
     const b = { id: rec && rec.id, customerId: cust.id, date: $('#r_date', m).value, unitType: $('#r_type', m).value, unitNo: $('#r_no', m).value, notes: $('#r_notes', m).value,
-      lines: r.lines.map(l => ({ date: l.date, kind: l.kind, activity: l.activity, qty: l.qty === '' ? 0 : l.qty, rate: l.rate === '' ? 0 : l.rate })) };
+      lines: r.lines.map(l => ({ date: $('#r_date', m).value, kind: l.kind, activity: l.activity, qty: l.qty === '' ? 0 : l.qty, rate: l.rate === '' ? 0 : l.rate })) };
     try { await call('POST', 'records', b); m.remove(); toast('Saved'); pageCustomer(); }
     catch (er) { $('#rerr', m).textContent = er.message; }
   };
