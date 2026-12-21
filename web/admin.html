@@ -281,7 +281,7 @@ function recordForm(cust, rec) {
       <label>Notes</label><input type="text" id="r_notes" value="${esc(r.notes)}" style="grid-column:span 3">
     </div>
     <datalist id="dl_units">${units.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
-    <datalist id="dl_acts"><option value="${esc(S.labourName)}">${acts.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+    <datalist id="dl_acts">${acts.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
     <div style="overflow:auto;margin-top:16px"><table class="ltable"><thead><tr><th class="c-date">Date</th><th>Activity</th><th class="c-qty">Qty / Hours</th><th class="c-rate">Rate</th><th class="c-amt num">Amount</th><th class="c-x"></th></tr></thead><tbody id="lb"></tbody></table></div>
     ${ro ? '' : `<div class="bar" style="margin-top:8px"><button class="btn sm" id="addl">+ Add line</button><button class="btn sm" id="addlab">+ Add ${esc(S.labourName)}</button></div>`}
     <div class="total">Total <span id="tot"></span></div>
@@ -292,7 +292,7 @@ function recordForm(cust, rec) {
   const draw = () => {
     $('#lb', m).innerHTML = r.lines.map((l, i) => `<tr class="${l.kind === 'labour' ? 'labour' : ''}">
       <td><input type="date" data-i="${i}" data-k="date" value="${esc(l.date)}"></td>
-      <td><input type="text" data-i="${i}" data-k="activity" value="${esc(l.activity)}" list="dl_acts" placeholder="Repair item or ${esc(S.labourName)}"></td>
+      <td><input type="text" data-i="${i}" data-k="activity" value="${esc(l.activity)}" list="dl_acts" placeholder="Repair item"></td>
       <td><input type="number" data-i="${i}" data-k="qty" value="${esc(l.qty)}" step="${l.kind === 'labour' ? '0.25' : 'any'}" min="0"></td>
       <td><input type="number" data-i="${i}" data-k="rate" value="${esc(l.rate)}" step="0.01" min="0"></td>
       <td class="amt" id="amt${i}">${money(r2(l.qty * l.rate))}</td>
