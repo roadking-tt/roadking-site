@@ -242,7 +242,7 @@ function frame(inner) {
     <nav>${nav.map(([k, t]) => `<a data-go="${k}" class="${ST.view === k || (k === 'customers' && ST.view === 'customer') ? 'on' : ''}">${t}</a>`).join('')}</nav>
     <span class="me">Username: ${esc(ST.user.u)}</span><a class="link" id="out">Sign out</a></header><main id="main">${inner}</main>`;
   document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => go(a.dataset.go));
-  $('#out').onclick = () => { setToken(''); ST.user = null; history.replaceState(null, '', PAGE); boot(); };
+  $('#out').onclick = () => { setToken(''); ST.user = null; location.href = '/'; };   // 退出后回首页
 }
 function go(view, cid) {
   ST.view = view; ST.cid = cid || null;
