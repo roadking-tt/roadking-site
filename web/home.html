@@ -2,21 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Roadking Truck and Trailer Centre Inc.</title>
 <meta name="description" content="Roadking Truck and Trailer Centre Inc. — truck and trailer repair.">
 <link rel="icon" href="favicon.png" type="image/png">
 <style>
   * { box-sizing:border-box; }
-  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:#1f2328; background:#fff; display:flex; flex-direction:column; min-height:100vh; }
-  header { display:flex; align-items:center; justify-content:flex-end; padding:14px 24px; border-bottom:1px solid #eee; }
+  html, body { height:100%; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:#1f2328; background:#fff; display:flex; flex-direction:column;
+    height:100vh; height:100dvh; overflow:hidden; }
+  header { flex:none; display:flex; align-items:center; justify-content:flex-end; padding:12px 16px; }
   .signin { display:inline-block; background:#1a73e8; color:#fff; text-decoration:none; padding:10px 22px; border-radius:8px; font-size:15px; }
   .signin:hover { background:#1765cc; }
-  .hero { flex:1; display:flex; align-items:center; justify-content:center; padding:48px 24px;
-    background:linear-gradient(135deg, #1f2328 0%, #174ea6 100%); }
-  .hero img { height:420px; max-height:70vh; max-width:85vw; width:auto; object-fit:contain; }
-  footer { border-top:1px solid #eee; padding:14px 24px; text-align:center; color:#777; font-size:12px; }
-  @media (max-width:600px) { header { padding:10px 14px; } .hero img { height:300px; } }
+  .hero { flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; padding:8px 16px; }
+  /* Logo 尽量大，但整页刚好一屏，不用上下滑（宽高比约 0.7） */
+  .hero img { display:block; width:auto; height:min(calc(100vh - 150px), calc(86vw / 0.7)); height:min(calc(100dvh - 150px), calc(86vw / 0.7)); }
+  footer { flex:none; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); text-align:center; color:#777; font-size:12px; }
 </style>
 </head>
 <body>
