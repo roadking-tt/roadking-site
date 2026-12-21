@@ -47,7 +47,8 @@ const validUser = u => /^[a-z0-9._@-]{3,80}$/.test(u);
 
 // ---------- 数据整理 ----------
 function cleanCustomer(b) {
-  const c = { name: str(b.name, 200), address: str(b.address, 500), gst: str(b.gst, 60), contact: str(b.contact, 120), phone: str(b.phone, 60), email: str(b.email, 200) };
+  const c = { businessName: str(b.businessName, 80), name: str(b.name, 200), address: str(b.address, 500), gst: str(b.gst, 60), contact: str(b.contact, 120), phone: str(b.phone, 60), email: str(b.email, 200) };
+  if (!c.businessName) throw bad('Business name is required');
   if (!c.name) throw bad('Company name is required');
   return c;
 }
@@ -136,7 +137,7 @@ const api = {
       if (r.date > a.last) a.last = r.date;
     }
     return cs.map(c => Object.assign(c, { id: c._id, _id: undefined, _ut: undefined }, agg[c._id] || { records: 0, open: 0, openTotal: 0, last: '' }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+      .sort((a, b) => (a.businessName || a.name).localeCompare(b.businessName || b.name, 'en', { sensitivity: 'base' }));
   },
   async 'POST customers'(req, me, b) {
     const c = cleanCustomer(b);
@@ -144,7 +145,8 @@ const api = {
     const old = b.id ? await S.get('customers', id) : null;
     if (b.id && !old) throw bad('Customer not found');
     const all = await S.all('customers');
-    if (all.some(x => x._id !== id && x.name.toLowerCase() === c.name.toLowerCase())) throw bad('A customer with this name already exists');
+    if (all.some(x => x._id !== id && (x.businessName || '').toLowerCase() === c.businessName.toLowerCase())) throw bad('A customer with this business name already exists');
+    if (all.some(x => x._id !== id && x.name.toLowerCase() === c.name.toLowerCase())) throw bad('A customer with this company name already exists');
     Object.assign(c, { created: (old && old.created) || new Date().toISOString(), createdBy: (old && old.createdBy) || me.u, updated: new Date().toISOString() });
     await S.put('customers', id, c);
     return Object.assign(c, { id });

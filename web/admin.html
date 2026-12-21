@@ -179,9 +179,9 @@ async function pageCustomers() {
   ST.customers = await call('GET', 'customers');
   const draw = () => {
     const q = ($('#q') && $('#q').value || '').toLowerCase();
-    const list = ST.customers.filter(c => !q || [c.name, c.contact, c.phone, c.email, c.gst].join(' ').toLowerCase().includes(q));
-    $('#list').innerHTML = list.length ? `<table><tr><th>Company</th><th class="hide-m">Contact</th><th>Phone</th><th class="hide-m">Email</th><th class="num">Records</th><th class="num">Not invoiced</th><th class="hide-m">Last service</th></tr>
-      ${list.map(c => `<tr class="click" data-id="${esc(c.id)}"><td>${esc(c.name)}</td><td class="hide-m">${esc(c.contact)}</td><td>${esc(c.phone)}</td><td class="hide-m">${esc(c.email)}</td>
+    const list = ST.customers.filter(c => !q || [c.businessName, c.name, c.contact, c.phone, c.email, c.gst].join(' ').toLowerCase().includes(q));
+    $('#list').innerHTML = list.length ? `<table><tr><th>Business Name</th><th class="hide-m">Company</th><th class="hide-m">Contact</th><th>Phone</th><th class="hide-m">Email</th><th class="num">Records</th><th class="num">Not invoiced</th><th class="hide-m">Last service</th></tr>
+      ${list.map(c => `<tr class="click" data-id="${esc(c.id)}"><td>${esc(c.businessName || c.name)}</td><td class="hide-m">${esc(c.name)}</td><td class="hide-m">${esc(c.contact)}</td><td>${esc(c.phone)}</td><td class="hide-m">${esc(c.email)}</td>
         <td class="num">${c.records}</td><td class="num">${c.open ? money(c.openTotal) : ''}</td><td class="hide-m">${fmtDate(c.last)}</td></tr>`).join('')}</table>`
       : `<div class="empty">${ST.customers.length ? 'No match' : 'No customers yet'}</div>`;
     document.querySelectorAll('#list tr[data-id]').forEach(tr => tr.onclick = () => go('customer', tr.dataset.id));
@@ -195,11 +195,11 @@ async function pageCustomers() {
 }
 function customerForm(c, done) {
   c = c || {};
-  const f = [['name', 'Company name', 'text'], ['address', 'Address', 'area'], ['gst', 'GST/HST No.', 'text'], ['contact', 'Contact', 'text'], ['phone', 'Phone', 'tel'], ['email', 'Email', 'email']];
+  const f = [['businessName', 'Business Name', 'text'], ['name', 'Company name', 'text'], ['address', 'Address', 'area'], ['gst', 'GST/HST No.', 'text'], ['contact', 'Contact', 'text'], ['phone', 'Phone', 'tel'], ['email', 'Email', 'email']];
   const m = modal(`<h2>${c.id ? 'Edit customer' : 'New customer'}</h2><form id="cf"><div class="form">
     ${f.map(([k, t, ty]) => `<label for="c_${k}">${t}</label>${ty === 'area' ? `<textarea id="c_${k}" rows="2">${esc(c[k])}</textarea>` : `<input type="${ty}" id="c_${k}" value="${esc(c[k])}">`}`).join('')}
     </div><div class="err" id="cerr"></div><div class="actions"><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn pri">Save</button></div></form>`);
-  $('#c_name', m).focus();
+  $('#c_businessName', m).focus();
   $('#cf', m).onsubmit = async e => {
     e.preventDefault();
     const b = { id: c.id }; f.forEach(([k]) => b[k] = $('#c_' + k, m).value);
@@ -216,9 +216,9 @@ async function pageCustomer() {
   const c = cs.find(x => x.id === ST.cid);
   if (!c) { $('#main').innerHTML = '<div class="empty">Customer not found</div>'; return; }
   $('#main').innerHTML = `<div class="bar"><a class="link" data-back>← Customers</a></div>
-    <div class="card"><div class="bar"><h1 style="margin:0">${esc(c.name)}</h1><span class="sp"></span>
+    <div class="card"><div class="bar"><h1 style="margin:0">${esc(c.businessName || c.name)}</h1><span class="sp"></span>
       <button class="btn" id="edit">Edit</button>${ST.user.role === 'admin' ? '<button class="btn danger" id="delc">Delete</button>' : ''}</div>
-      <div class="grid"><span class="k">Address</span><span style="white-space:pre-line">${esc(c.address)}</span>
+      <div class="grid"><span class="k">Company name</span><span>${esc(c.name)}</span><span class="k">Address</span><span style="white-space:pre-line">${esc(c.address)}</span>
       <span class="k">GST/HST No.</span><span>${esc(c.gst)}</span><span class="k">Contact</span><span>${esc(c.contact)}</span>
       <span class="k">Phone</span><span>${esc(c.phone)}</span><span class="k">Email</span><span>${c.email ? `<a class="link" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</span></div></div>
     <div class="bar"><h2>Repair records</h2>
@@ -228,7 +228,7 @@ async function pageCustomer() {
   $('[data-back]').onclick = () => go('customers');
   $('#edit').onclick = () => customerForm(c, () => pageCustomer());
   if ($('#delc')) $('#delc').onclick = async () => {
-    if (!confirm('Delete customer "' + c.name + '"?')) return;
+    if (!confirm('Delete customer "' + (c.businessName || c.name) + '"?')) return;
     try { await call('DELETE', 'customers', null, { id: c.id }); toast('Deleted'); go('customers'); } catch (e) { alert(e.message); }
   };
   $('#flt').value = ST.filter;
@@ -273,7 +273,7 @@ function recordForm(cust, rec) {
   // 以前用过的维修项目和车号，输入时可以选
   const acts = [...new Set(ST.records.flatMap(x => x.lines.map(l => l.activity)).filter(a => a && !isLab(a)))].sort();
   const units = [...new Set(ST.records.map(x => x.unitNo).filter(Boolean))].sort();
-  const m = modal(`<h2>${rec ? (ro ? 'Repair record (invoiced)' : 'Edit repair record') : 'New repair record'} — ${esc(cust.name)}</h2>
+  const m = modal(`<h2>${rec ? (ro ? 'Repair record (invoiced)' : 'Edit repair record') : 'New repair record'} — ${esc(cust.businessName || cust.name)}</h2>
     <div class="form" style="grid-template-columns:110px 1fr 110px 1fr">
       <label>Date</label><input type="date" id="r_date" value="${esc(r.date)}">
       <label>Unit</label><div style="display:flex;gap:8px"><select id="r_type" style="width:110px"><option>Truck</option><option>Trailer</option></select>
