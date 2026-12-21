@@ -12,7 +12,7 @@
   b, strong, h1, h2, h3, th { font-weight:normal; }
   button, input, select, textarea { font:inherit; }
   header { display:flex; align-items:center; gap:18px; background:#fff; border-bottom:1px solid var(--line); padding:8px 20px; position:sticky; top:0; z-index:5; }
-  header img { height:40px; width:auto; }
+  header img { height:72px; width:auto; }
   header .brand { font-size:17px; color:var(--ink); margin-right:12px; white-space:nowrap; }
   header nav { display:flex; gap:4px; flex:1; }
   header nav a { padding:7px 12px; border-radius:6px; color:var(--ink); text-decoration:none; cursor:pointer; }
@@ -58,6 +58,7 @@
   .modal .box { background:#fff; border-radius:10px; width:100%; max-width:560px; padding:20px; box-shadow:0 8px 30px rgba(0,0,0,.25); }
   .modal .box.wide { max-width:1000px; }
   .modal h2 { margin-bottom:14px; }
+  .form.form4 { grid-template-columns:110px 1fr 110px 1fr; } .form4 .span3 { grid-column:span 3; }
   .form { display:grid; grid-template-columns:150px 1fr; gap:10px 14px; align-items:center; }
   .form label { color:var(--muted); }
   .actions { display:flex; gap:10px; margin-top:18px; align-items:center; }
@@ -75,16 +76,57 @@
   .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#323232; color:#fff; padding:10px 18px; border-radius:6px; z-index:30; }
   /* 登录 */
   .login { max-width:380px; margin:80px auto; background:#fff; border:1px solid var(--line); border-radius:10px; padding:28px; }
-  .login .logo { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
-  .login .logo img { height:72px; width:auto; }
+  .login .logo { display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; margin-bottom:20px; }
+  .login .logo img { height:150px; width:auto; }
   .login .logo span { font-size:18px; color:var(--ink); }
   .login input { margin-bottom:12px; }
   .login .btn { width:100%; padding:9px; }
   @media (max-width:700px) {
-    header { flex-wrap:wrap; padding:8px 12px; } header .brand { display:none; }
+    header { flex-wrap:wrap; padding:8px 12px; gap:8px 12px; } header .brand { display:none; } header img { height:56px; }
+    header nav { order:3; flex-basis:100%; } header nav a { flex:1; text-align:center; padding:9px 12px; }
+    header .me { margin-left:auto; font-size:13px; }
     main { padding:12px; }
-    .form, .grid { grid-template-columns:1fr; gap:4px; } .form label { margin-top:6px; }
+    h1 { font-size:20px; }
+    input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], input[type=password], select, textarea { font-size:16px; }
+    .btn { padding:10px 14px; }
+    .bar .btn, .bar select { flex:1 1 auto; }
+    #q { max-width:none !important; flex:1 1 100%; }
+    .form, .grid, .form.form4 { grid-template-columns:1fr; gap:4px; } .form label { margin-top:6px; } .form4 .span3 { grid-column:auto; }
     .hide-m { display:none; }
+    .card { padding:14px; }
+    th, td { padding:8px 6px; }
+    /* 弹窗：手机上铺满整个屏幕 */
+    .modal { padding:0; }
+    .modal .box, .modal .box.wide { max-width:none; min-height:100%; border-radius:0; padding:16px 14px 90px; box-shadow:none; }
+    .modal .actions { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 14px; margin:0; z-index:21; }
+    .modal .actions .btn { flex:1; }
+    .modal .actions .sp { display:none; }
+    /* 维修明细：手机上每一条是一张小卡片 */
+    .ltable, .ltable tbody { display:block; }
+    .ltable thead { display:none; }
+    .ltable tr { display:grid; grid-template-columns:1fr 1fr 1fr 34px; grid-template-areas:"act act act x" "date date date date" "qty rate amt amt"; gap:6px 8px; padding:10px; margin-bottom:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .ltable tr.labour { background:#f3f8ff; }
+    .ltable td { display:block; border:0; padding:0; background:none !important; width:auto !important; }
+    .ltable td[data-label]::before { content:attr(data-label); display:block; font-size:12px; color:var(--muted); margin-bottom:2px; }
+    .ltable .c-act { grid-area:act; } .ltable .c-x { grid-area:x; text-align:center; align-self:center; }
+    .ltable .c-date { grid-area:date; } .ltable .c-qty { grid-area:qty; } .ltable .c-rate { grid-area:rate; }
+    .ltable .c-amt { grid-area:amt; text-align:right; font-size:15px; align-self:end; padding-bottom:8px; }
+    .ltable input { min-width:0; width:100%; }
+    .ltable input { padding:8px 7px; }
+    .x { font-size:24px; padding:4px 8px; }
+    .total { font-size:18px; }
+    /* 维修记录列表：活动说明在手机上缩短 */
+    .lines div { max-width:none; white-space:normal; }
+    /* 维修记录列表：手机上每条记录一张卡片 */
+    .rtable, .rtable tbody { display:block; }
+    .rtable tr:first-child { display:flex; align-items:center; gap:8px; padding:8px 10px; }
+    .rtable tr:first-child th { display:none; } .rtable tr:first-child th:first-child { display:block; border:0; padding:0; background:none; }
+    .rtable tr:first-child::after { content:"Select all"; color:var(--muted); font-size:13px; }
+    .rtable tr.click { display:grid; grid-template-columns:30px 1fr auto; grid-template-areas:"cb date amt" "cb unit st" "cb act act"; gap:2px 8px; padding:10px; border-top:1px solid var(--line); }
+    .rtable tr.click td { border:0; padding:0; }
+    .rtable .r-cb { grid-area:cb; } .rtable .r-date { grid-area:date; } .rtable .r-unit { grid-area:unit; color:var(--muted); }
+    .rtable .r-amt { grid-area:amt; } .rtable .r-st { grid-area:st; text-align:right; } .rtable .r-act { grid-area:act; }
+    input[type=checkbox] { width:20px; height:20px; }
   }
 </style>
 </head>
@@ -245,13 +287,13 @@ function drawRecords() {
   const box = $('#recs');
   if (!list.length) { box.innerHTML = '<div class="empty">No repair records</div>'; updInv(); return; }
   const selectable = list.filter(r => !r.invoiced);
-  box.innerHTML = `<table><tr><th style="width:34px"><input type="checkbox" id="all" ${selectable.length && selectable.every(r => ST.sel.has(r.id)) ? 'checked' : ''} ${selectable.length ? '' : 'disabled'}></th>
+  box.innerHTML = `<table class="rtable"><tr><th style="width:34px"><input type="checkbox" id="all" ${selectable.length && selectable.every(r => ST.sel.has(r.id)) ? 'checked' : ''} ${selectable.length ? '' : 'disabled'}></th>
     <th>Date</th><th>Unit</th><th>Activities</th><th class="num">Amount</th><th>Status</th></tr>
     ${list.map(r => `<tr class="click" data-id="${esc(r.id)}">
-      <td><input type="checkbox" data-sel="${esc(r.id)}" ${ST.sel.has(r.id) ? 'checked' : ''} ${r.invoiced ? 'disabled' : ''}></td>
-      <td style="white-space:nowrap">${fmtDate(r.date)}</td><td style="white-space:nowrap">${esc(r.unitType)} ${esc(r.unitNo)}</td>
-      <td><div class="lines" style="margin:0">${r.lines.slice(0, 4).map(l => `<div>${esc(l.activity)} · ${l.qty} × ${money(l.rate)}</div>`).join('')}${r.lines.length > 4 ? `<div>+${r.lines.length - 4} more</div>` : ''}${r.notes ? `<div>${esc(r.notes)}</div>` : ''}</div></td>
-      <td class="num">${money(r.total)}</td><td>${r.invoiced ? '<span class="chip done">Invoiced</span>' : '<span class="chip">Not invoiced</span>'}</td></tr>`).join('')}</table>`;
+      <td class="r-cb"><input type="checkbox" data-sel="${esc(r.id)}" ${ST.sel.has(r.id) ? 'checked' : ''} ${r.invoiced ? 'disabled' : ''}></td>
+      <td class="r-date" style="white-space:nowrap">${fmtDate(r.date)}</td><td class="r-unit" style="white-space:nowrap">${esc(r.unitType)} ${esc(r.unitNo)}</td>
+      <td class="r-act"><div class="lines" style="margin:0">${r.lines.slice(0, 4).map(l => `<div>${esc(l.activity)} · ${l.qty} × ${money(l.rate)}</div>`).join('')}${r.lines.length > 4 ? `<div>+${r.lines.length - 4} more</div>` : ''}${r.notes ? `<div>${esc(r.notes)}</div>` : ''}</div></td>
+      <td class="num r-amt">${money(r.total)}</td><td class="r-st">${r.invoiced ? '<span class="chip done">Invoiced</span>' : '<span class="chip">Not invoiced</span>'}</td></tr>`).join('')}</table>`;
   box.querySelectorAll('[data-sel]').forEach(cb => { cb.onclick = e => e.stopPropagation(); cb.onchange = () => { cb.checked ? ST.sel.add(cb.dataset.sel) : ST.sel.delete(cb.dataset.sel); drawRecords(); }; });
   const all = $('#all'); if (all) all.onchange = () => { selectable.forEach(r => all.checked ? ST.sel.add(r.id) : ST.sel.delete(r.id)); drawRecords(); };
   box.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => { const r = ST.records.find(x => x.id === tr.dataset.id); recordForm(ST.customers.find(x => x.id === ST.cid), r); });
@@ -274,11 +316,11 @@ function recordForm(cust, rec) {
   const acts = [...new Set(ST.records.flatMap(x => x.lines.map(l => l.activity)).filter(a => a && !isLab(a)))].sort();
   const units = [...new Set(ST.records.map(x => x.unitNo).filter(Boolean))].sort();
   const m = modal(`<h2>${rec ? (ro ? 'Repair record (invoiced)' : 'Edit repair record') : 'New repair record'} — ${esc(cust.businessName || cust.name)}</h2>
-    <div class="form" style="grid-template-columns:110px 1fr 110px 1fr">
+    <div class="form form4">
       <label>Date</label><input type="date" id="r_date" value="${esc(r.date)}">
       <label>Unit</label><div style="display:flex;gap:8px"><select id="r_type" style="width:110px"><option>Truck</option><option>Trailer</option></select>
         <input type="text" id="r_no" placeholder="Unit #" value="${esc(r.unitNo)}" list="dl_units"></div>
-      <label>Notes</label><input type="text" id="r_notes" value="${esc(r.notes)}" style="grid-column:span 3">
+      <label>Notes</label><input type="text" id="r_notes" class="span3" value="${esc(r.notes)}">
     </div>
     <datalist id="dl_units">${units.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
     <datalist id="dl_acts">${acts.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
@@ -291,12 +333,12 @@ function recordForm(cust, rec) {
   $('#r_type', m).value = r.unitType;
   const draw = () => {
     $('#lb', m).innerHTML = r.lines.map((l, i) => `<tr class="${l.kind === 'labour' ? 'labour' : ''}">
-      <td><input type="date" data-i="${i}" data-k="date" value="${esc(l.date)}"></td>
-      <td><input type="text" data-i="${i}" data-k="activity" value="${esc(l.activity)}" list="dl_acts" placeholder="Repair item"></td>
-      <td><input type="number" data-i="${i}" data-k="qty" value="${esc(l.qty)}" step="${l.kind === 'labour' ? '0.25' : 'any'}" min="0"></td>
-      <td><input type="number" data-i="${i}" data-k="rate" value="${esc(l.rate)}" step="0.01" min="0"></td>
-      <td class="amt" id="amt${i}">${money(r2(l.qty * l.rate))}</td>
-      <td>${ro ? '' : `<button class="x" data-del="${i}" title="Remove">×</button>`}</td></tr>`).join('');
+      <td class="c-date" data-label="Date"><input type="date" data-i="${i}" data-k="date" value="${esc(l.date)}"></td>
+      <td class="c-act"><input type="text" data-i="${i}" data-k="activity" value="${esc(l.activity)}" list="dl_acts" placeholder="Repair item"></td>
+      <td class="c-qty" data-label="${l.kind === 'labour' ? 'Hours' : 'Qty'}"><input type="number" inputmode="decimal" data-i="${i}" data-k="qty" value="${esc(l.qty)}" step="${l.kind === 'labour' ? '0.25' : 'any'}" min="0"></td>
+      <td class="c-rate" data-label="Rate"><input type="number" inputmode="decimal" data-i="${i}" data-k="rate" value="${esc(l.rate)}" step="0.01" min="0"></td>
+      <td class="amt c-amt" id="amt${i}">${money(r2(l.qty * l.rate))}</td>
+      <td class="c-x">${ro ? '' : `<button class="x" data-del="${i}" title="Remove">×</button>`}</td></tr>`).join('');
     m.querySelectorAll('#lb input').forEach(inp => {
       inp.disabled = ro;
       if (inp.type === 'number') inp.onfocus = () => inp.select();   // 点进去直接输入就替换默认的 1
