@@ -208,6 +208,11 @@ export async function handle(req, res, url, base) {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
       return res.end(req.method === 'HEAD' ? undefined : t);
     }
+    if (p === '/logo.svg') {
+      const t = await readFile(path.join(HERE, 'web', 'logo.svg'));
+      res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=3600' });
+      return res.end(t);
+    }
     if (p === '/logo.png' || p === '/favicon.png') {
       const t = await readFile(path.join(HERE, 'web', p.slice(1)));
       res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600' });
